@@ -104,9 +104,22 @@ void AUS_Minion::OnPawnDetected(APawn* Pawn)
 
 void AUS_Minion::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 {
-	if (!OtherActor->IsA<AUs_Player>()) return;
-	APlayerStart* PlayerStart = Cast<APlayerStart>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerStart::StaticClass()));
-	OtherActor->TeleportTo(PlayerStart->GetActorLocation(), PlayerStart->GetActorRotation());
+	if (!HasAuthority()) return;
+
+	AUs_Player* Player = Cast<AUs_Player>(OtherActor);
+	if (!Player) return;
+
+	Player->HandleDeath();
+	if (Player->GetLives() > 0)
+	{
+		APlayerStart* PlayerStart = Cast<APlayerStart>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerStart::StaticClass()));
+
+		if (PlayerStart)
+		{
+			Player->TeleportTo(PlayerStart->GetActorLocation(), PlayerStart->GetActorRotation());
+		}
+	}
+
 	SetNextPatrolLocation();
 }
 

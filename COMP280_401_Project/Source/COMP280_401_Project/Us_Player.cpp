@@ -6,16 +6,21 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "US_FlagPickup.h"
+#include "Net/UnrealNetwork.h"
+#include "Blueprint/UserWidget.h"
 
 //input
 #include "Components/InputComponent.h"
 #include "GameFramework/Controller.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+
 // Sets default values
 AUs_Player::AUs_Player()
 {
 	//note this is the same script as the lab just modified for this project I added comments to new stuff and just some general notes :)
+	bReplicates = true;
 
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -60,6 +65,16 @@ void AUs_Player::BeginPlay()
 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
 		}
 	}
+
+	if (IsLocallyControlled() && HUDWidgetClass)
+	{
+		UUserWidget* HUD = CreateWidget<UUserWidget>(GetWorld(), HUDWidgetClass);
+
+		if (HUD)
+		{
+			HUD->AddToViewport();
+		}
+	}
 }
 
 // Called every frame
@@ -93,4 +108,80 @@ void AUs_Player::Move(const FInputActionValue& Value)
 		AddMovementInput(ForwardDirection, MovementVector.Y);
 		AddMovementInput(RightDirection, MovementVector.X);
 	}
+}
+
+void AUs_Player::SetCarriedFlag(AUS_FlagPickup* Flag)
+{
+	if (!HasAuthority()) return;
+
+	CarriedFlag = Flag;
+}
+
+void AUs_Player::ScoreFlag()
+{
+	if (!HasAuthority()) return;
+
+	if (CarriedFlag == nullptr) return;
+
+	Score++;
+
+	UE_LOG(LogTemp, Warning, TEXT("Player Score: %d"), Score);
+
+	CarriedFlag->ResetFlag();
+	CarriedFlag = nullptr;
+
+	ForceNetUpdate();
+}
+
+//When Player Dies
+void AUs_Player::HandleDeath()
+{
+	if (!HasAuthority()) return;
+
+	//Drops Flag
+	if (CarriedFlag != nullptr)
+	{
+		CarriedFlag->ResetFlag();
+		CarriedFlag = nullptr;
+	}
+
+	CapturingFlag = nullptr;
+	Lives--;
+
+	UE_LOG(LogTemp, Warning, TEXT("Remaining Lives: %d"), Lives);
+
+	if (Lives <= 0)
+	{
+		Lives = 0;
+		GetCharacterMovement()->DisableMovement();
+		SetActorEnableCollision(false);
+	}
+
+	ForceNetUpdate();
+}
+
+void AUs_Player::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AUs_Player, CarriedFlag);
+	DOREPLIFETIME(AUs_Player, Score);
+	DOREPLIFETIME(AUs_Player, Lives);
+	DOREPLIFETIME(AUs_Player, CapturingFlag);
+}
+
+void AUs_Player::SetCapturingFlag(AUS_FlagPickup* Flag)
+{
+	if (!HasAuthority()) return;
+
+	CapturingFlag = Flag;
+
+	ForceNetUpdate();
+}
+
+float AUs_Player::GetCaptureTimeRemaining() const
+{
+	if (CapturingFlag == nullptr) return 0.f;
+
+	return CapturingFlag->GetCaptureTimeRemaining();
 }

@@ -6,10 +6,14 @@
 #include "GameFramework/Character.h"
 #include "Us_Player.generated.h"
 
+class AUS_FlagPickup;
+class UUserWidget;
+
 UCLASS()
 class COMP280_401_PROJECT_API AUs_Player : public ACharacter
 {
 	GENERATED_BODY()
+
 	//camera stuff
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class USpringArmComponent> CameraBoom;
@@ -21,14 +25,53 @@ class COMP280_401_PROJECT_API AUs_Player : public ACharacter
 	TObjectPtr<class UInputMappingContext> DefaultMappingContext;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UInputAction> MoveAction;
+
+	//ui stuff
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UUserWidget> HUDWidgetClass;
+
 public:
-	// Sets default values for this character's properties
+
+	//Flag stuff
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Flag")
+	TObjectPtr<AUS_FlagPickup> CarriedFlag;
+
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Score")
+	int32 Score = 0;
+
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Player Stats")
+	int Lives = 2;
+
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Flag")
+	TObjectPtr<AUS_FlagPickup> CapturingFlag;
+
+	//Constructor
 	AUs_Player();
+
+	//Flag Functions
+	void SetCarriedFlag(AUS_FlagPickup* Flag);
+	void SetCapturingFlag(AUS_FlagPickup* Flag);
+	void ScoreFlag();
+	void HandleDeath();
+
+	//UI Functions
+	UFUNCTION(BlueprintPure, Category = "Player Stats")
+	int32 GetLives() const { return Lives; }
+
+	UFUNCTION(BlueprintPure, Category = "Player Stats")
+	int32 GetScore() const { return Score; }
+
+	UFUNCTION(BlueprintPure, Category = "Flag")
+	float GetCaptureTimeRemaining() const;
+
+	//Replication
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	void Move(const struct FInputActionValue& Value);
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
