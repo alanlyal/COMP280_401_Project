@@ -117,7 +117,31 @@ void AUs_Player::SetCarriedFlag(AUS_FlagPickup* Flag)
 	CarriedFlag = Flag;
 }
 
-void AUs_Player::ScoreFlag()
+
+//SCORING & WINNING
+
+void AUs_Player::OnReplication_Score()
+{
+	if (Score == 3)
+	{
+		OpenVictoryMenu();
+	}
+}
+
+void AUs_Player::OpenVictoryMenu()
+{
+	if (IsLocallyControlled() && VictoryWidgetClass)
+	{
+		UUserWidget* VictoryWidget = CreateWidget<UUserWidget>(GetWorld(), VictoryWidgetClass);
+
+		if (VictoryWidget)
+		{
+			VictoryWidget->AddToViewport();
+		}
+	}
+}
+
+void AUs_Player::ScoreFlag() // handles score
 {
 	if (!HasAuthority()) return;
 
@@ -129,6 +153,16 @@ void AUs_Player::ScoreFlag()
 
 	CarriedFlag->ResetFlag();
 	CarriedFlag = nullptr;
+
+	//victory screen trigger
+
+	if (Score == 3)
+	{
+		//listen server
+		OpenVictoryMenu();
+
+	}
+
 
 	ForceNetUpdate();
 }
@@ -150,6 +184,8 @@ void AUs_Player::HandleDeath()
 
 	UE_LOG(LogTemp, Warning, TEXT("Remaining Lives: %d"), Lives);
 
+
+	//Upon dying
 	if (Lives <= 0)
 	{
 		Lives = 0;

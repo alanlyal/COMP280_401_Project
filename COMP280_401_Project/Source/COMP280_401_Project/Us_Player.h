@@ -30,17 +30,21 @@ class COMP280_401_PROJECT_API AUs_Player : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UUserWidget> HUDWidgetClass;
 
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UUserWidget> VictoryWidgetClass;
+
 public:
 
 	//Flag stuff
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Flag")
 	TObjectPtr<AUS_FlagPickup> CarriedFlag;
 
-	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Score")
+	UPROPERTY(ReplicatedUsing = OnReplication_Score, VisibleAnywhere, BlueprintReadOnly, Category = "Score")
 	int32 Score = 0;
 
+	//life num
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Player Stats")
-	int Lives = 2;
+	int Lives = 3;
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Flag")
 	TObjectPtr<AUS_FlagPickup> CapturingFlag;
@@ -63,6 +67,12 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Flag")
 	float GetCaptureTimeRemaining() const;
+
+	// victory menu
+	UFUNCTION()
+	void OnReplication_Score();
+	void OpenVictoryMenu();
+
 
 	//Replication
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
