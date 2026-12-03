@@ -33,6 +33,9 @@ class COMP280_401_PROJECT_API AUs_Player : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UUserWidget> VictoryWidgetClass;
 
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UUserWidget> DefeatWidgetClass;
+
 public:
 
 	//Flag stuff
@@ -43,7 +46,7 @@ public:
 	int32 Score = 0;
 
 	//life num
-	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Player Stats")
+	UPROPERTY(ReplicatedUsing = OnReplication_Lives, VisibleAnywhere, BlueprintReadOnly, Category = "Player Stats")
 	int Lives = 3;
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category = "Flag")
@@ -72,6 +75,11 @@ public:
 	UFUNCTION()
 	void OnReplication_Score();
 	void OpenVictoryMenu();
+
+	//defeat menu
+	UFUNCTION()
+	void OnReplication_Lives();
+	void OpenDefeatMenu();
 
 
 	//Replication

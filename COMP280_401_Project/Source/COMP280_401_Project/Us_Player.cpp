@@ -167,6 +167,31 @@ void AUs_Player::ScoreFlag() // handles score
 	ForceNetUpdate();
 }
 
+//DEATH, LIVES & DEFEAT
+
+void AUs_Player::OnReplication_Lives()
+{
+	if (Lives <= 0)
+	{
+		OpenDefeatMenu();
+	}
+}
+
+void AUs_Player::OpenDefeatMenu()
+{
+
+	if (IsLocallyControlled() && DefeatWidgetClass)
+	{
+		UUserWidget* DefeatWidget = CreateWidget<UUserWidget>(GetWorld(), DefeatWidgetClass);
+
+		if (DefeatWidget)
+		{
+			DefeatWidget->AddToViewport();
+		}
+	}
+
+}
+
 //When Player Dies
 void AUs_Player::HandleDeath()
 {
@@ -191,6 +216,9 @@ void AUs_Player::HandleDeath()
 		Lives = 0;
 		GetCharacterMovement()->DisableMovement();
 		SetActorEnableCollision(false);
+
+		//defeat menu
+		OpenDefeatMenu();
 	}
 
 	ForceNetUpdate();
