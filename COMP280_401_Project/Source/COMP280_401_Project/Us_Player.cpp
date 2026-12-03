@@ -22,7 +22,7 @@
 // Sets default values
 AUs_Player::AUs_Player()
 {
-	//note this is the same script as the lab just modified for this project I added comments to new stuff and just some general notes :)
+	
 	bReplicates = true;
 
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
