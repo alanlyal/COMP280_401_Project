@@ -16,6 +16,9 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 
+//Restart game
+#include "Kismet/GameplayStatics.h"
+
 // Sets default values
 AUs_Player::AUs_Player()
 {
@@ -118,7 +121,7 @@ void AUs_Player::SetCarriedFlag(AUS_FlagPickup* Flag)
 }
 
 
-//SCORING & WINNING
+//SCORING & WINNING ================================================
 
 void AUs_Player::OnReplication_Score()
 {
@@ -161,13 +164,16 @@ void AUs_Player::ScoreFlag() // handles score
 		//listen server
 		OpenVictoryMenu();
 
+		GetCharacterMovement()->DisableMovement();
+		SetActorEnableCollision(false);
+
 	}
 
 
 	ForceNetUpdate();
 }
 
-//DEATH, LIVES & DEFEAT
+//DEATH, LIVES & DEFEAT ====================================================
 
 void AUs_Player::OnReplication_Lives()
 {
@@ -223,6 +229,32 @@ void AUs_Player::HandleDeath()
 
 	ForceNetUpdate();
 }
+
+//RESTART GAME ========================================
+void AUs_Player :: RestartGame() 
+{
+	
+	ServerRestartGame(); //sends request from UI to server
+		
+}
+
+void AUs_Player::ServerRestartGame()
+{
+	if (!HasAuthority()) return;
+
+	//UGameplayStatics::OpenLevel(this, FName(*GetWorld()->GetName()));
+	//^^^ finds name of map/level that character is in then uses "OpenLevel" to find/load that Level again 
+
+	FString CurrentLevel = UGameplayStatics::GetCurrentLevelName(this, true); //finds map name that player is in, stores it in a string
+
+	//restarts map for everyone in map
+	GetWorld()->ServerTravel(CurrentLevel);
+	// ^^ tells server to bring players to new map (which is current map) = restarts current map
+
+
+}
+
+
 
 void AUs_Player::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {

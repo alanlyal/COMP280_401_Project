@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -30,11 +30,16 @@ class COMP280_401_PROJECT_API AUs_Player : public ACharacter
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UUserWidget> HUDWidgetClass;
 
+	//victory/defeat menu uis
+
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UUserWidget> VictoryWidgetClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UUserWidget> DefeatWidgetClass;
+
+	
+
 
 public:
 
@@ -81,6 +86,12 @@ public:
 	void OnReplication_Lives();
 	void OpenDefeatMenu();
 
+	//restart game for UI menus
+	UFUNCTION(BlueprintCallable, Category = "Game")
+	void RestartGame();
+
+	UFUNCTION(Server, Reliable)
+	void ServerRestartGame();
 
 	//Replication
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
