@@ -238,7 +238,7 @@ void AUs_Player :: RestartGame()
 		
 }
 
-void AUs_Player::ServerRestartGame()
+void AUs_Player::ServerRestartGame_Implementation()
 {
 	if (!HasAuthority()) return;
 
