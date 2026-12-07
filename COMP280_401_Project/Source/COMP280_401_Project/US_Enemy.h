@@ -4,34 +4,34 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "US_Minion.generated.h"
+#include "US_Enemy.generated.h"
 
 UCLASS()
-class COMP280_401_PROJECT_API AUS_Minion : public ACharacter
+class COMP280_401_PROJECT_API AUS_Enemy : public ACharacter
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Minion Perception", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy Perception", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UPawnSensingComponent> PawnSense;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Minion Perception", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy Perception", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class USphereComponent> Collision;
 	UPROPERTY()
 	FVector PatrolLocation;
 
 public:
 	// Sets default values for this character's properties
-	AUS_Minion();
+	AUS_Enemy();
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minion AI")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy AI")
 	float PatrolSpeed = 150.0f;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minion AI")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy AI")
 	float ChaseSpeed = 350.0f;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minion AI")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy AI")
 	float PatrolRadius = 50000.0f;
 	
-	UFUNCTION(BlueprintCallable, Category = "Minion AI")
+	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void SetNextPatrolLocation();
-	UFUNCTION(BlueprintCallable, Category = "Minion AI")
+	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void Chase(APawn* Pawn);
 	virtual void PostInitializeComponents() override;
 	FORCEINLINE UPawnSensingComponent* GetPawnSense() const { return PawnSense; }

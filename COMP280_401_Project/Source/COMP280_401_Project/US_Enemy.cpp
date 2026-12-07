@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "US_Minion.h"
+#include "US_Enemy.h"
 #include "AIController.h"
 #include "NavigationSystem.h"
 #include "ToolBuilderUtil.h"
@@ -15,7 +15,7 @@
 #include "GameFramework/PlayerStart.h"
 
 // Sets default values
-AUS_Minion::AUS_Minion()
+AUS_Enemy::AUS_Enemy()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -48,7 +48,7 @@ AUS_Minion::AUS_Minion()
 }
 
 // Called when the game starts or when spawned
-void AUS_Minion::BeginPlay()
+void AUS_Enemy::BeginPlay()
 {
 	Super::BeginPlay();
 	
@@ -56,7 +56,7 @@ void AUS_Minion::BeginPlay()
 }
 
 // Called every frame
-void AUS_Minion::Tick(float DeltaTime)
+void AUS_Enemy::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
@@ -79,21 +79,21 @@ void AUS_Minion::Tick(float DeltaTime)
 }
 
 // Called to bind functionality to input
-void AUS_Minion::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AUS_Enemy::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 }
 
-void AUS_Minion::PostInitializeComponents()
+void AUS_Enemy::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 	if (GetLocalRole() != ROLE_Authority) return;
-	OnActorBeginOverlap.AddDynamic(this, &AUS_Minion::OnBeginOverlap);
-	GetPawnSense()->OnSeePawn.AddDynamic(this, &AUS_Minion::OnPawnDetected);
+	OnActorBeginOverlap.AddDynamic(this, &AUS_Enemy::OnBeginOverlap);
+	GetPawnSense()->OnSeePawn.AddDynamic(this, &AUS_Enemy::OnPawnDetected);
 }
 
-void AUS_Minion::OnPawnDetected(APawn* Pawn)
+void AUS_Enemy::OnPawnDetected(APawn* Pawn)
 {
 	if (!Pawn->IsA<AUs_Player>()) return;
 	if (GetCharacterMovement()->MaxWalkSpeed != ChaseSpeed)
@@ -102,7 +102,7 @@ void AUS_Minion::OnPawnDetected(APawn* Pawn)
 	}
 }
 
-void AUS_Minion::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
+void AUS_Enemy::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 {
 	if (!HasAuthority()) return;
 
@@ -123,7 +123,7 @@ void AUS_Minion::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 	SetNextPatrolLocation();
 }
 
-void AUS_Minion::SetNextPatrolLocation()
+void AUS_Enemy::SetNextPatrolLocation()
 {
 	if (GetLocalRole() != ROLE_Authority) return;
 	GetCharacterMovement()->MaxWalkSpeed = PatrolSpeed;
@@ -135,7 +135,7 @@ void AUS_Minion::SetNextPatrolLocation()
 	}
 }
 
-void AUS_Minion::Chase(APawn* Pawn)
+void AUS_Enemy::Chase(APawn* Pawn)
 {
 	if (GetLocalRole() != ROLE_Authority) return;
 	GetCharacterMovement()->MaxWalkSpeed = ChaseSpeed;
