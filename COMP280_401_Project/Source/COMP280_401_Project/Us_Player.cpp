@@ -9,6 +9,7 @@
 #include "US_FlagPickup.h"
 #include "Net/UnrealNetwork.h"
 #include "Blueprint/UserWidget.h"
+#include "US_GameState.h"
 
 //input
 #include "Components/InputComponent.h"
@@ -123,14 +124,6 @@ void AUs_Player::SetCarriedFlag(AUS_FlagPickup* Flag)
 
 //SCORING & WINNING ================================================
 
-void AUs_Player::OnReplication_Score()
-{
-	if (Score == 3)
-	{
-		OpenVictoryMenu();
-	}
-}
-
 void AUs_Player::OpenVictoryMenu()
 {
 	if (IsLocallyControlled() && VictoryWidgetClass)
@@ -147,41 +140,18 @@ void AUs_Player::OpenVictoryMenu()
 void AUs_Player::ScoreFlag() // handles score
 {
 	if (!HasAuthority()) return;
-
 	if (CarriedFlag == nullptr) return;
-
-	Score++;
-
-	UE_LOG(LogTemp, Warning, TEXT("Player Score: %d"), Score);
 
 	CarriedFlag->ResetFlag();
 	CarriedFlag = nullptr;
 
-	//victory screen trigger
-
-	if (Score == 3)
+	if (AUS_GameState* GS = GetWorld()->GetGameState<AUS_GameState>())
 	{
-		//listen server
-		OpenVictoryMenu();
-
-		GetCharacterMovement()->DisableMovement();
-		SetActorEnableCollision(false);
-
+		GS->AddTotalScore(1);
 	}
-
-
-	ForceNetUpdate();
 }
 
 //DEATH, LIVES & DEFEAT ====================================================
-
-void AUs_Player::OnReplication_Lives()
-{
-	if (Lives <= 0)
-	{
-		OpenDefeatMenu();
-	}
-}
 
 void AUs_Player::OpenDefeatMenu()
 {
@@ -203,6 +173,10 @@ void AUs_Player::HandleDeath()
 {
 	if (!HasAuthority()) return;
 
+	float CurrentTime = GetWorld()->GetTimeSeconds();
+	if (CurrentTime - LastHitTime < 1.0f) return;
+	LastHitTime = CurrentTime;
+
 	//Drops Flag
 	if (CarriedFlag != nullptr)
 	{
@@ -213,9 +187,6 @@ void AUs_Player::HandleDeath()
 	CapturingFlag = nullptr;
 	Lives--;
 
-	UE_LOG(LogTemp, Warning, TEXT("Remaining Lives: %d"), Lives);
-
-
 	//Upon dying
 	if (Lives <= 0)
 	{
@@ -223,8 +194,10 @@ void AUs_Player::HandleDeath()
 		GetCharacterMovement()->DisableMovement();
 		SetActorEnableCollision(false);
 
-		//defeat menu
-		OpenDefeatMenu();
+		if (AUS_GameState* GS = GetWorld()->GetGameState<AUS_GameState>())
+		{
+			GS->CheckAllPlayersDead();
+		}
 	}
 
 	ForceNetUpdate();
@@ -250,11 +223,7 @@ void AUs_Player::ServerRestartGame_Implementation()
 	//restarts map for everyone in map
 	GetWorld()->ServerTravel(CurrentLevel);
 	// ^^ tells server to bring players to new map (which is current map) = restarts current map
-
-
 }
-
-
 
 void AUs_Player::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -280,4 +249,23 @@ float AUs_Player::GetCaptureTimeRemaining() const
 	if (CapturingFlag == nullptr) return 0.f;
 
 	return CapturingFlag->GetCaptureTimeRemaining();
+}
+
+int32 AUs_Player::GetScore() const
+{
+	if (const AUS_GameState* GS = GetWorld() ? GetWorld()->GetGameState<AUS_GameState>() : nullptr)
+	{
+		return GS->TotalScore;
+	}
+	return 0;
+}
+
+void AUs_Player::OnReplication_Score()
+{
+
+}
+
+void AUs_Player::OnReplication_Lives()
+{
+
 }
