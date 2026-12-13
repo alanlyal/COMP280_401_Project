@@ -68,10 +68,10 @@ public:
 
 	//UI Functions
 	UFUNCTION(BlueprintPure, Category = "Player Stats")
-	int32 GetLives() const { return Lives; }
+	int32 GetLives() const;
 
 	UFUNCTION(BlueprintPure, Category = "Player Stats")
-	int32 GetScore() const { return Score; }
+	int32 GetScore() const;
 
 	UFUNCTION(BlueprintPure, Category = "Flag")
 	float GetCaptureTimeRemaining() const;
@@ -111,4 +111,6 @@ public:
 	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
+private:
+	float LastHitTime = -10.f;
 };
