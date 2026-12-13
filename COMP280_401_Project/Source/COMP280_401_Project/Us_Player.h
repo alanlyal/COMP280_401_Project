@@ -68,7 +68,7 @@ public:
 
 	//UI Functions
 	UFUNCTION(BlueprintPure, Category = "Player Stats")
-	int32 GetLives() const { return Lives; }
+	int32 GetLives() const;
 
 	UFUNCTION(BlueprintPure, Category = "Player Stats")
 	int32 GetScore() const;
@@ -112,5 +112,5 @@ public:
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 private:
-	float LastHitTime = 10.f;
+	float LastHitTime = -10.f;
 };

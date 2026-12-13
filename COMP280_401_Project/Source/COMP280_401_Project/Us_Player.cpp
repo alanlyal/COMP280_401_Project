@@ -173,8 +173,8 @@ void AUs_Player::HandleDeath()
 {
 	if (!HasAuthority()) return;
 
-	float CurrentTime = GetWorld()->GetTimeSeconds();
-	if (CurrentTime - LastHitTime < 1.0f) return;
+	const float CurrentTime = GetWorld()->GetTimeSeconds();
+	if ((CurrentTime - LastHitTime) < 1.0f) return;
 	LastHitTime = CurrentTime;
 
 	//Drops Flag
@@ -185,22 +185,11 @@ void AUs_Player::HandleDeath()
 	}
 
 	CapturingFlag = nullptr;
-	Lives--;
 
-	//Upon dying
-	if (Lives <= 0)
+	if (AUS_GameState* GS = GetWorld()->GetGameState<AUS_GameState>())
 	{
-		Lives = 0;
-		GetCharacterMovement()->DisableMovement();
-		SetActorEnableCollision(false);
-
-		if (AUS_GameState* GS = GetWorld()->GetGameState<AUS_GameState>())
-		{
-			GS->CheckAllPlayersDead();
-		}
+		GS->LoseLife();
 	}
-
-	ForceNetUpdate();
 }
 
 //RESTART GAME ========================================
@@ -256,6 +245,15 @@ int32 AUs_Player::GetScore() const
 	if (const AUS_GameState* GS = GetWorld() ? GetWorld()->GetGameState<AUS_GameState>() : nullptr)
 	{
 		return GS->TotalScore;
+	}
+	return 0;
+}
+
+int32 AUs_Player::GetLives() const
+{
+	if (const AUS_GameState* GS = GetWorld() ? GetWorld()->GetGameState<AUS_GameState>() : nullptr)
+	{
+		return GS->SharedLives;
 	}
 	return 0;
 }

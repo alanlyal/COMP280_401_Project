@@ -4,12 +4,14 @@
 #include "US_GameState.h"
 #include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Us_Player.h"
 
 void AUS_GameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AUS_GameState, TotalScore);
+	DOREPLIFETIME(AUS_GameState, SharedLives);
 	DOREPLIFETIME(AUS_GameState, bIsVictory);
 	DOREPLIFETIME(AUS_GameState, bIsDefeat);
 }
@@ -28,52 +30,78 @@ void AUS_GameState::AddTotalScore(int32 Points)
 	}
 }
 
-void AUS_GameState::CheckAllPlayersDead()
+void AUS_GameState::LoseLife()
 {
-	if (!HasAuthority()) return;
+	if (!HasAuthority() || bIsDefeat || bIsVictory) return;
 
-	TArray<AActor*> FoundPlayers;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AUs_Player::StaticClass(), FoundPlayers);
+	SharedLives = FMath::Max(0, SharedLives - 1);
+	OnRep_SharedLives();
 
-	bool bAnyPlayerAlive = false;
-	for (AActor* Actor : FoundPlayers)
-	{
-		if (AUs_Player* Player = Cast<AUs_Player>(Actor))
-		{
-			if (Player->Lives > 0)
-			{
-				bAnyPlayerAlive = true;
-				break;
-			}
-		}
-	}
-
-	if (!bAnyPlayerAlive)
+	if (SharedLives <= 0)
 	{
 		bIsDefeat = true;
+
+		TArray<AActor*> FoundPlayers;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AUs_Player::StaticClass(), FoundPlayers);
+		for (AActor* Actor : FoundPlayers)
+		{
+			if (AUs_Player* Player = Cast<AUs_Player>(Actor))
+			{
+				Player->GetCharacterMovement()->DisableMovement();
+				Player->SetActorEnableCollision(false);
+			}
+		}
+
 		OnRep_GameOver();
 	}
 }
 
 void AUS_GameState::OnRep_TotalScore()
 {
+	TArray<AActor*> FoundPlayers;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AUs_Player::StaticClass(), FoundPlayers);
 
+	for (AActor* Actor : FoundPlayers)
+	{
+		if (AUs_Player* Player = Cast<AUs_Player>(Actor))
+		{
+			Player->Score = TotalScore;
+		}
+	}
+}
+
+void AUS_GameState::OnRep_SharedLives()
+{
+	TArray<AActor*> FoundPlayers;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AUs_Player::StaticClass(), FoundPlayers);
+
+	for (AActor* Actor : FoundPlayers)
+	{
+		if (AUs_Player* Player = Cast<AUs_Player>(Actor))
+		{
+			Player->Lives = SharedLives;
+		}
+	}
 }
 
 void AUS_GameState::OnRep_GameOver()
 {
-	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		if (AUs_Player* LocalPlayer = Cast<AUs_Player>(PC->GetPawn()))
+		APlayerController* PC = It->Get();
+		if (PC && PC->IsLocalController())
 		{
-			if (bIsVictory)
+			if (AUs_Player* LocalPlayer = Cast<AUs_Player>(PC->GetPawn()))
 			{
-				LocalPlayer->OpenVictoryMenu();
-			}
+				if (bIsVictory)
+				{
+					LocalPlayer->OpenVictoryMenu();
+				}
 
-			else if (bIsDefeat)
-			{
-				LocalPlayer->OpenDefeatMenu();
+				else if (bIsDefeat)
+				{
+					LocalPlayer->OpenDefeatMenu();
+				}
 			}
 		}
 	}

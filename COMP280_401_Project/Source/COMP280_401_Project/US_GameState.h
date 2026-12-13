@@ -18,6 +18,9 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_TotalScore, BlueprintReadOnly, Category = "Score")
 	int32 TotalScore = 0;
 
+	UPROPERTY(ReplicatedUsing = OnRep_SharedLives, BlueprintReadOnly, Category = "Lives")
+	int32 SharedLives = 3;
+
 	UPROPERTY(ReplicatedUsing = OnRep_GameOver, BlueprintReadOnly, Category = "Match")
 	bool bIsVictory = false;
 
@@ -28,10 +31,13 @@ public:
 	void OnRep_TotalScore();
 
 	UFUNCTION()
+	void OnRep_SharedLives();
+
+	UFUNCTION()
 	void OnRep_GameOver();
 
 	void AddTotalScore(int32 Points);
-	void CheckAllPlayersDead();
+	void LoseLife();
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };
