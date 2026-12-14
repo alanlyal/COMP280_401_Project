@@ -29,6 +29,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy AI")
 	float PatrolRadius = 50000.0f;
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	APawn* PlayerPawn;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	float LastTimeSeen;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	float LOSBreakTime;
+	
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void SetNextPatrolLocation();
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")

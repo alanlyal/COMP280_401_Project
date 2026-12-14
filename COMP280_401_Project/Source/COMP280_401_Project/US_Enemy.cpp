@@ -45,6 +45,9 @@ AUS_Enemy::AUS_Enemy()
 	GetCharacterMovement()->MaxWalkSpeed = 200.0f;
 	GetCharacterMovement()->MinAnalogWalkSpeed = 20.f;
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
+	
+	LastTimeSeen = 0.f;
+	LOSBreakTime = 3.f;
 }
 
 // Called when the game starts or when spawned
@@ -67,6 +70,24 @@ void AUS_Enemy::Tick(float DeltaTime)
 		{
 			GetController()->StopMovement();
 			SetNextPatrolLocation();
+		}
+		
+		if (GetPawnSense()->HasLineOfSightTo(PlayerPawn))
+		{
+			LastTimeSeen = GetWorld()->GetTimeSeconds();
+		}
+		
+		if (!GetPawnSense()->HasLineOfSightTo(PlayerPawn))
+		{
+			float TimeSinceSeen = GetWorld()->GetTimeSeconds() - LastTimeSeen;
+			
+			if (TimeSinceSeen > LOSBreakTime)
+			{
+				GetController()->StopMovement();
+				SetNextPatrolLocation();
+				PlayerPawn = nullptr;
+			}
+
 		}
 		
 		return;
@@ -99,6 +120,7 @@ void AUS_Enemy::OnPawnDetected(APawn* Pawn)
 	if (GetCharacterMovement()->MaxWalkSpeed != ChaseSpeed)
 	{
 		Chase(Pawn);
+		PlayerPawn = Pawn;
 	}
 }
 
@@ -138,6 +160,7 @@ void AUS_Enemy::SetNextPatrolLocation()
 void AUS_Enemy::Chase(APawn* Pawn)
 {
 	if (GetLocalRole() != ROLE_Authority) return;
+	LastTimeSeen = GetWorld()->GetTimeSeconds();
 	GetCharacterMovement()->MaxWalkSpeed = ChaseSpeed;
 	UAIBlueprintHelperLibrary::SimpleMoveToActor(GetController(), Pawn);
 }
