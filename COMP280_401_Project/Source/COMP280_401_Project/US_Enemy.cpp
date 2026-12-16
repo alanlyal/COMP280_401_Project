@@ -47,7 +47,7 @@ AUS_Enemy::AUS_Enemy()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	
 	LastTimeSeen = 0.f;
-	LOSBreakTime = 3.f;
+	LOSBreakTime = 2.f;
 }
 
 // Called when the game starts or when spawned
